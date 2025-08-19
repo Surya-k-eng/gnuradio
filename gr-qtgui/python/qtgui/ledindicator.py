@@ -181,22 +181,22 @@ class GrLEDIndicator(gr.sync_block, LabeledLEDIndicator):
 
     def msgHandler(self, msg):
         try:
-            new_val = pmt.to_python(pmt.cdr(msg))
-
-            if type(new_val) == bool or type(new_val) == int:
-                if type(new_val) == bool:
-                    super().setState(new_val)
-                else:
-                    if new_val == 1:
-                        super().setState(True)
-                    else:
-                        super().setState(False)
+            if pmt.is_bool(msg) or pmt.is_int(msg):
+                new_val = pmt.to_python(msg)
+            else:
+                new_val = pmt.to_python(pmt.cdr(msg))
+            if isinstance(new_val, bool):
+                super().setState(new_val)
+            elif isinstance(new_val, int):
+                super().setState(new_val == 1)
             else:
                 gr.log.error(
-                    "Value received was not an int or a bool: %s" % str(type(new_val)))
+                "Value received was not an int or a bool: %s" % str(type(new_val))
+            )
 
         except Exception as e:
             gr.log.error("Error with message conversion: %s" % str(e))
+
 
     def setState(self, on_off):
         super().setState(on_off)
